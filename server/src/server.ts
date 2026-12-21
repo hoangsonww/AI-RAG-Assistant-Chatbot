@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import swaggerJsdoc from "swagger-jsdoc";
 import path from "path";
 import favicon from "serve-favicon";
+import { connectMongo } from "./services/mongoConnection";
+import { requireMongoConnection } from "./middleware/mongoConnection";
 import {
   isNeo4jConfigured,
   initGraphSchema,
@@ -50,18 +52,7 @@ app.use(express.json());
 // ---------------------------------------------------------------------------
 // MongoDB connection
 // ---------------------------------------------------------------------------
-const mongoURI =
-  process.env.MONGODB_URI || "mongodb://localhost:27017/ai-assistant";
-
-const mongoConnectPromise = mongoose.connect(mongoURI, {
-  serverSelectionTimeoutMS: 10000,
-  socketTimeoutMS: 45000,
-  heartbeatFrequencyMS: 10000,
-  maxPoolSize: 10,
-  minPoolSize: 2,
-  retryWrites: true,
-  retryReads: true,
-});
+const mongoConnectPromise = connectMongo();
 
 mongoConnectPromise
   .then(() => console.log("MongoDB connected"))
@@ -69,7 +60,7 @@ mongoConnectPromise
 
 mongoose.connection.on("error", (err) => console.error("MongoDB error:", err));
 mongoose.connection.on("disconnected", () =>
-  console.warn("MongoDB disconnected — driver will auto-reconnect"),
+  console.warn("MongoDB disconnected — next database request will reconnect"),
 );
 mongoose.connection.on("reconnected", () => console.log("MongoDB reconnected"));
 
@@ -89,7 +80,8 @@ const swaggerOptions = {
     info: {
       title: "Lumina AI Assistant API",
       version: "1.1.0",
-      description: "API documentation for the Lumina AI Assistant application.",
+      description:
+        "API documentation for the Lumina AI Assistant application. Database-backed routes return HTTP 503 with a message when MongoDB is unavailable; a later request retries the connection.",
       contact: {
         name: "David Nguyen",
         url: "https://sonnguyenhoang.com/",
@@ -179,10 +171,10 @@ import guestRoutes from "./routes/guest";
 import knowledgeRoutes from "./routes/knowledge";
 
 app.use("/api/auth", authRoutes);
-app.use("/api/conversations", conversationRoutes);
-app.use("/api/chat/auth", chatRoutes);
-app.use("/api/chat/guest", guestRoutes);
-app.use("/api/knowledge", knowledgeRoutes);
+app.use("/api/conversations", requireMongoConnection, conversationRoutes);
+app.use("/api/chat/auth", requireMongoConnection, chatRoutes);
+app.use("/api/chat/guest", requireMongoConnection, guestRoutes);
+app.use("/api/knowledge", requireMongoConnection, knowledgeRoutes);
 
 /*
  * IMPORTANT:
@@ -190,10 +182,8 @@ app.use("/api/knowledge", knowledgeRoutes);
  * Vercel automatically handles starting the server.
  */
 if (process.env.NODE_ENV !== "production") {
-  mongoConnectPromise.then(() => {
-    app.listen(port, () => {
-      console.log(`Server listening on port ${port}`);
-    });
+  app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
   });
 }
 

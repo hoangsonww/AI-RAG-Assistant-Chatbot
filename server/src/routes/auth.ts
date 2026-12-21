@@ -4,11 +4,17 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import passkeyRouter from "./passkey";
+import { requireMongoConnection } from "../middleware/mongoConnection";
 dotenv.config();
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
+// JWT validation does not need MongoDB and must remain available in an outage.
+router.use(
+  ["/signup", "/login", "/verify-email", "/reset-password", "/passkey"],
+  requireMongoConnection,
+);
 router.use("/passkey", passkeyRouter);
 
 /**

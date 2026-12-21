@@ -145,6 +145,12 @@ For additional API details, please refer to the OpenAPI specification file (`ope
 
    > **Note:** Neo4j is optional. When the Neo4j environment variables are not set or the database is unreachable, the system gracefully degrades to vector-only retrieval via Pinecone. If live retrieval backends fail, static resume fallback context is loaded from `server/knowledge/manifest.json` and referenced files.
 
+   In production (including Vercel), `MONGODB_URI` is required; `MONGO_URI` is not used. Set it in the backend project's Production environment and redeploy after changing it. The localhost default is only used outside production.
+
+   Database-backed API requests wait for a shared MongoDB connection attempt before running their handlers. If the connection fails, they return HTTP `503` with `{ "message": "Database temporarily unavailable. Please try again." }`. A later request retries the connection, including after an initial startup failure. `/docs`, `/api/swagger.json`, and `/api/auth/validate-token` remain available during a database outage. Local development also starts the HTTP server during an outage so requests can trigger recovery.
+
+   If the connection still fails, check the `MongoDB initial connection error` / `MongoDB connection unavailable` runtime logs, the deployed `MONGODB_URI`, Atlas cluster availability, and Atlas network access for the backend. Retrying cannot correct invalid credentials or network restrictions.
+
 4. **Run the server in development mode:**
 
    ```bash
