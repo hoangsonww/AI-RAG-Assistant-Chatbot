@@ -43,6 +43,8 @@ paths:
               email: "user@example.com"
               password: "yourpassword"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "User created successfully."
           content:
@@ -84,6 +86,8 @@ paths:
               email: "user@example.com"
               password: "yourpassword"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Successfully authenticated."
           content:
@@ -115,6 +119,8 @@ paths:
             type: string
             format: email
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Email verification result."
           content:
@@ -150,6 +156,8 @@ paths:
                   type: string
                   description: "Friendly label persisted with the credential when verification succeeds."
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Registration options + opaque challengeId."
           content:
@@ -195,6 +203,8 @@ paths:
                   type: object
                   description: "RegistrationResponseJSON returned by startRegistration()."
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Credential registered."
           content:
@@ -226,6 +236,8 @@ paths:
                   type: string
                   format: email
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Authentication options + opaque challengeId."
           content:
@@ -260,6 +272,8 @@ paths:
                   type: object
                   description: "AuthenticationResponseJSON returned by startAuthentication()."
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Successfully authenticated."
           content:
@@ -280,6 +294,8 @@ paths:
       security:
         - bearerAuth: []
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "List of registered passkeys."
           content:
@@ -306,6 +322,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Passkey removed."
         '404':
@@ -336,6 +354,8 @@ paths:
               email: "user@example.com"
               newPassword: "newpassword123"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Password reset successfully."
           content:
@@ -382,6 +402,8 @@ paths:
               message: "Hello, AI!"
               conversationId: "60d5ec49f5a3c80015c0d9a4"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "AI response for authenticated user."
           content:
@@ -429,6 +451,8 @@ paths:
               message: "Hello from a guest user"
               guestId: "123e4567-e89b-12d3-a456-426614174000"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "AI response for guest user."
           content:
@@ -455,6 +479,8 @@ paths:
       summary: "Create a new conversation"
       description: "Creates a new conversation for the authenticated user with a default title of 'New Conversation'."
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "A conversation object."
           content:
@@ -475,6 +501,8 @@ paths:
       summary: "Get all conversations for the authenticated user"
       description: "Returns conversation metadata only (messages are omitted) for the sidebar list. Fetch a single conversation by ID to load its messages."
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "A list of conversation summaries (messages omitted)."
           content:
@@ -504,6 +532,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "A conversation object."
           content:
@@ -545,6 +575,8 @@ paths:
             example:
               title: "Updated Conversation Title"
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "The updated conversation object."
           content:
@@ -573,6 +605,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Conversation deleted successfully."
           content:
@@ -602,6 +636,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "A list of conversation summaries matching the search criteria (messages omitted)."
           content:
@@ -650,6 +686,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "A paginated list of sources."
           content:
@@ -707,6 +745,8 @@ paths:
                 externalId:
                   type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '201':
           description: "Source created and embedded."
 
@@ -725,6 +765,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "The knowledge source, with content."
           content:
@@ -777,6 +819,8 @@ paths:
                 externalId:
                   type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Source updated."
     delete:
@@ -793,6 +837,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Source deleted."
 
@@ -811,6 +857,8 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Source re-indexed."
 
@@ -835,10 +883,26 @@ paths:
                   items:
                     type: object
       responses:
+        '503':
+          $ref: '#/components/responses/DatabaseUnavailable'
         '200':
           description: "Sync complete."
 
 components:
+  responses:
+    DatabaseUnavailable:
+      description: "MongoDB connection unavailable. The route handler did not run; a later request retries the connection."
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - message
+            properties:
+              message:
+                type: string
+          example:
+            message: "Database temporarily unavailable. Please try again."
   securitySchemes:
     bearerAuth:
       type: http
